@@ -2,7 +2,9 @@
 
 在浏览器里回放 AI Agent 的串行执行轨迹，找出慢步骤，查看调用参数和返回值，追踪失败后的每次重试，并估算 Token 成本。
 
-[打开在线版](https://agenttrace-lens.nativemaze65.chatgpt.site/) · [下载完整 ZIP](https://agenttrace-lens.nativemaze65.chatgpt.site/AgentTrace.zip) · [回放演示](media/replay.gif)
+[打开在线版](https://quill7777777.github.io/agent-trace/) · [回放演示](media/replay.gif)
+
+不用装任何东西，浏览器里直接回放。觉得有意思的话点个 Star，我会继续加轨迹格式和视图。
 
 ## 快速开始
 

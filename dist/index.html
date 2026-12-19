@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AgentTrace · 智能体透视</title>
+<link rel="icon" href="logo.svg">
+<link rel="stylesheet" href="style.css">
+<script defer src="core.js"></script>
+<script defer src="samples.js"></script>
+<script defer src="app.js"></script>
+</head>
+<body>
+<header><div class="wrap bar">
+<div class="brand"><img src="logo.svg" alt="">AgentTrace<span>智能体透视</span></div>
+<div class="grow"></div>
+<button id="guide" aria-label="格式说明" class="quiet"><i data-i="book"></i><span>格式说明</span></button>
+<button id="theme" class="quiet" aria-label="切换深浅主题"></button>
+<span class="divider"></span>
+<button id="import" class="primary"><i data-i="upload"></i>导入 JSON</button>
+</div></header>
+<main class="wrap">
+<section class="overview">
+<div class="identity">
+<div class="titleLine"><button id="title" aria-haspopup="dialog"></button><span id="status"></span></div>
+<div id="meta"></div>
+</div>
+<div id="metrics"></div>
+</section>
+<section class="panel player">
+<div class="toolbar">
+<div class="controls">
+<button id="reset" class="plain" aria-label="回到起点" title="回到起点"><i data-i="reset"></i></button>
+<button id="prev" class="plain" aria-label="上一步" title="上一步 (←)"><i data-i="prev"></i></button>
+<button id="play" class="primary"></button>
+<button id="next" class="plain" aria-label="下一步" title="下一步 (→)"><i data-i="next"></i></button>
+<label class="select"><select id="speed" aria-label="播放速度"><option value=".5">0.5×</option><option selected value="1">1×</option><option value="1.5">1.5×</option><option value="2">2×</option><option value="4">4×</option></select><i data-i="down"></i></label>
+</div>
+<span id="time"></span>
+<div class="grow"></div>
+<div class="legend"><span class="thought">思考</span><span class="tool">工具调用</span><span class="output">输出</span><span class="error">失败</span></div>
+<button class="quiet" id="expand" title="展开耗时图" aria-label="展开耗时图"><i data-i="expand"></i></button>
+</div>
+<div id="flame" aria-label="火焰图式耗时分布"></div>
+</section>
+<div class="columns">
+<section class="panel steps">
+<div class="panelHead"><i data-i="list"></i><h2>执行步骤</h2><b id="count"></b><div class="grow"></div>
+<label class="select filter"><i data-i="filter"></i><select id="filter" aria-label="筛选步骤"><option value="all">全部步骤</option><option value="thought">仅思考</option><option value="tool">工具调用</option><option value="output">仅输出</option><option value="error">仅失败</option><option value="retry">重试链</option></select><i data-i="down"></i></label>
+</div><div id="list"></div>
+</section>
+<section class="panel detail" id="detail">
+<div class="panelHead"><i data-i="panel"></i><h2>步骤详情</h2><b id="stepNo"></b><div class="grow"></div>
+<button id="raw" class="quiet"><i data-i="braces"></i>原始 JSON</button>
+<button id="full" class="quiet" aria-label="展开详情" title="展开详情"><i data-i="expand"></i></button>
+<button id="back" aria-label="关闭详情" class="quiet"><i data-i="close"></i></button>
+</div><div id="content"></div>
+</section>
+</div>
+<footer><span>AgentTrace</span><span>本地解析 · 数据仅保留在当前页面</span></footer>
+</main>
+<dialog id="modal"></dialog>
+<div id="toast" role="status"></div>
+</body>
+</html>
