@@ -1,0 +1,115 @@
+{
+  "title": "调研浏览器本地存储方案",
+  "model": "Claude Sonnet 4",
+  "rates": {
+    "input": 3,
+    "output": 15
+  },
+  "steps": [
+    {
+      "id": "s1",
+      "name": "拆解调研问题",
+      "type": "thought",
+      "durationMs": 1520,
+      "inputTokens": 330,
+      "outputTokens": 166,
+      "thought": "离线笔记需要快速检索、结构化数据和较大容量。",
+      "params": {
+        "target": "离线笔记 Web 应用"
+      },
+      "result": [
+        "容量",
+        "异步读写",
+        "数据类型"
+      ],
+      "status": "success"
+    },
+    {
+      "id": "s2",
+      "name": "搜索官方文档",
+      "type": "tool",
+      "tool": "web_search",
+      "durationMs": 2370,
+      "inputTokens": 420,
+      "outputTokens": 96,
+      "thought": "优先查看浏览器文档中的 API 限制。",
+      "params": {
+        "query": "site:developer.mozilla.org IndexedDB Web Storage quotas"
+      },
+      "result": [
+        "Web Storage API",
+        "IndexedDB API",
+        "Storage quotas and eviction criteria"
+      ],
+      "status": "success"
+    },
+    {
+      "id": "s3",
+      "name": "读取存储限制",
+      "type": "tool",
+      "tool": "fetch_page",
+      "durationMs": 2810,
+      "inputTokens": 1240,
+      "outputTokens": 242,
+      "thought": "检查 Web Storage 的每源限制及容量耗尽后的行为。",
+      "params": {
+        "url": "https://developer.mozilla.org/en-US/docs/Web/API/Storage_API/Storage_quotas_and_eviction_criteria"
+      },
+      "result": {
+        "localStorage": "5 MiB per origin",
+        "exception": "QuotaExceededError"
+      },
+      "status": "success"
+    },
+    {
+      "id": "s4",
+      "name": "查阅索引文档",
+      "type": "tool",
+      "tool": "fetch_page",
+      "durationMs": 2350,
+      "inputTokens": 1860,
+      "outputTokens": 202,
+      "thought": "确认 IndexedDB 的索引和事务能力。",
+      "params": {
+        "url": "https://developer.mozilla.org/en-US/docs/Web/API/IndexedDB_API"
+      },
+      "result": {
+        "async": true,
+        "indexes": true,
+        "transactional": true
+      },
+      "status": "success"
+    },
+    {
+      "id": "s5",
+      "name": "比较读写方式",
+      "type": "thought",
+      "durationMs": 2130,
+      "inputTokens": 2130,
+      "outputTokens": 411,
+      "thought": "笔记正文需要异步存取，偏好设置体积小且读取频繁，可以分开存储。",
+      "params": {
+        "offline": true
+      },
+      "result": {
+        "notes": "IndexedDB",
+        "settings": "localStorage"
+      },
+      "status": "success"
+    },
+    {
+      "id": "s6",
+      "name": "整理调研结论",
+      "type": "output",
+      "durationMs": 1860,
+      "inputTokens": 1325,
+      "outputTokens": 368,
+      "thought": "补充容量和持久性风险。",
+      "params": {
+        "format": "建议摘要"
+      },
+      "result": "建议使用 IndexedDB 保存笔记，以 localStorage 保存少量设置。配额因浏览器而异，应提供导出备份并处理写入失败。",
+      "status": "success"
+    }
+  ]
+}

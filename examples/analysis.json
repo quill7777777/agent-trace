@@ -1,0 +1,119 @@
+{
+  "title": "分析季度销售额变化",
+  "model": "GPT-4.1",
+  "rates": {
+    "input": 2,
+    "output": 8
+  },
+  "steps": [
+    {
+      "id": "s1",
+      "name": "明确统计口径",
+      "type": "thought",
+      "durationMs": 1750,
+      "inputTokens": 240,
+      "outputTokens": 126,
+      "thought": "计算一季度已支付订单的月度净销售额，扣除退款。",
+      "params": {
+        "quarter": "2025 Q1",
+        "currency": "CNY"
+      },
+      "result": "按支付月份分组，金额精确到分。",
+      "status": "success"
+    },
+    {
+      "id": "s2",
+      "name": "载入订单数据",
+      "type": "tool",
+      "tool": "read_csv",
+      "durationMs": 2340,
+      "inputTokens": 610,
+      "outputTokens": 110,
+      "thought": "先查看列名和记录数。",
+      "params": {
+        "file": "orders_q1.csv"
+      },
+      "result": {
+        "rows": 12640,
+        "columns": [
+          "id",
+          "paid_at",
+          "amount",
+          "refund",
+          "status"
+        ]
+      },
+      "status": "success"
+    },
+    {
+      "id": "s3",
+      "name": "清洗订单记录",
+      "type": "tool",
+      "tool": "python",
+      "durationMs": 2700,
+      "inputTokens": 1130,
+      "outputTokens": 230,
+      "thought": "按订单号去重后筛选已支付订单。",
+      "params": {
+        "code": "paid = df.drop_duplicates('id').query(\"status == 'paid'\").copy()"
+      },
+      "result": {
+        "duplicates": 40,
+        "excluded": 600,
+        "valid": 12000
+      },
+      "status": "success"
+    },
+    {
+      "id": "s4",
+      "name": "汇总月度销售",
+      "type": "tool",
+      "tool": "python",
+      "durationMs": 3480,
+      "inputTokens": 1060,
+      "outputTokens": 204,
+      "thought": "金额字段以分为单位，汇总后再转为元。",
+      "params": {
+        "code": "net = paid.amount - paid.refund\nnet.groupby(pd.to_datetime(paid.paid_at).dt.month).sum() / 100"
+      },
+      "result": {
+        "Jan": 320000,
+        "Feb": 288000,
+        "Mar": 360000
+      },
+      "status": "success"
+    },
+    {
+      "id": "s5",
+      "name": "核对环比变化",
+      "type": "thought",
+      "durationMs": 2180,
+      "inputTokens": 590,
+      "outputTokens": 152,
+      "thought": "对比每月净额，核对季度合计。",
+      "params": {
+        "base": "上月净额"
+      },
+      "result": {
+        "Feb": "-10%",
+        "Mar": "+25%",
+        "total": 968000
+      },
+      "status": "success"
+    },
+    {
+      "id": "s6",
+      "name": "输出分析报告",
+      "type": "output",
+      "durationMs": 1840,
+      "inputTokens": 730,
+      "outputTokens": 286,
+      "thought": "说明趋势，避免从销售额推断尚未验证的原因。",
+      "params": {
+        "unit": "万元"
+      },
+      "result": "一季度净销售额 96.8 万元。2 月环比下降 10%，3 月环比增长 25%，达到 36 万元。",
+      "status": "success"
+    }
+  ]
+}

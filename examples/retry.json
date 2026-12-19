@@ -1,0 +1,143 @@
+{
+  "title": "同步商品库存接口",
+  "model": "GPT-4o",
+  "rates": {
+    "input": 2.5,
+    "output": 10
+  },
+  "steps": [
+    {
+      "id": "s1",
+      "name": "制定同步计划",
+      "type": "thought",
+      "durationMs": 1320,
+      "inputTokens": 382,
+      "outputTokens": 141,
+      "thought": "使用只读分页接口拉取当日库存。",
+      "params": {
+        "warehouse": "SH-01"
+      },
+      "result": "每页 100 条，最多重试两次。",
+      "status": "success"
+    },
+    {
+      "id": "s2",
+      "name": "请求库存数据",
+      "type": "tool",
+      "tool": "http_get",
+      "durationMs": 2250,
+      "inputTokens": 215,
+      "outputTokens": 74,
+      "thought": "读取仓库中的第一页库存。",
+      "params": {
+        "path": "/v2/stock",
+        "warehouse": "SH-01",
+        "limit": 100
+      },
+      "result": {
+        "status": 429,
+        "error": "Too Many Requests",
+        "retryAfter": 1
+      },
+      "status": "error"
+    },
+    {
+      "id": "s3",
+      "name": "首次重试",
+      "type": "tool",
+      "tool": "http_get",
+      "durationMs": 3470,
+      "inputTokens": 292,
+      "outputTokens": 92,
+      "thought": "按照 Retry-After 等待 1 秒再请求。",
+      "params": {
+        "path": "/v2/stock",
+        "warehouse": "SH-01",
+        "limit": 100,
+        "waitMs": 1000
+      },
+      "result": {
+        "status": 503,
+        "error": "Service Unavailable"
+      },
+      "status": "error",
+      "retryOf": "s2"
+    },
+    {
+      "id": "s4",
+      "name": "再次重试",
+      "type": "tool",
+      "tool": "http_get",
+      "durationMs": 4080,
+      "inputTokens": 314,
+      "outputTokens": 128,
+      "thought": "等待 2 秒后重试同一页，避免重复写入。",
+      "params": {
+        "path": "/v2/stock",
+        "warehouse": "SH-01",
+        "limit": 100,
+        "waitMs": 2000
+      },
+      "result": {
+        "status": 200,
+        "items": 82,
+        "next": null
+      },
+      "status": "success",
+      "retryOf": "s3"
+    },
+    {
+      "id": "s5",
+      "name": "核对库存条目",
+      "type": "thought",
+      "durationMs": 1670,
+      "inputTokens": 867,
+      "outputTokens": 140,
+      "thought": "确认商品编号唯一，并检查分页结束标识。",
+      "params": {
+        "rows": 82
+      },
+      "result": {
+        "unique": 82,
+        "hasNext": false
+      },
+      "status": "success"
+    },
+    {
+      "id": "s6",
+      "name": "更新库存表",
+      "type": "tool",
+      "tool": "upsert_rows",
+      "durationMs": 2130,
+      "inputTokens": 685,
+      "outputTokens": 136,
+      "thought": "按仓库和编号更新已有记录。",
+      "params": {
+        "table": "stock",
+        "keys": [
+          "warehouse",
+          "sku"
+        ]
+      },
+      "result": {
+        "updated": 79,
+        "inserted": 3
+      },
+      "status": "success"
+    },
+    {
+      "id": "s7",
+      "name": "生成同步报告",
+      "type": "output",
+      "durationMs": 1520,
+      "inputTokens": 440,
+      "outputTokens": 135,
+      "thought": "记录两次临时错误和恢复情况。",
+      "params": {
+        "warehouse": "SH-01"
+      },
+      "result": "已同步全部 82 条库存。遇到限流和服务不可用，两次重试后恢复。",
+      "status": "success"
+    }
+  ]
+}
